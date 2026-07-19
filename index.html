@@ -360,6 +360,7 @@ header:not(.scrolled) .hamb span{background:#fff}
   #mnav .themesw{margin-top:.9rem;align-self:flex-start}
   header.scrolled #mnav.open{background:var(--headbg)}
   .rooms,.amen,.gal{grid-template-columns:1fr}
+  .gal .big{grid-column:auto;grid-row:auto}
   .gal figcaption{opacity:1}
   .hero .cta .btn{flex:1}
   .sec{padding:4rem 0}
@@ -691,8 +692,12 @@ const hdr=document.getElementById('hdr');
 addEventListener('scroll',()=>hdr.classList.toggle('scrolled',scrollY>40));
 // mobile nav
 const hamb=document.getElementById('hamb'),mnav=document.getElementById('mnav');
-hamb.addEventListener('click',()=>{mnav.classList.toggle('open');hdr.classList.add('scrolled')});
-mnav.querySelectorAll('a.nl,.btn').forEach(a=>a.addEventListener('click',()=>mnav.classList.remove('open')));
+const closeMenu=()=>mnav.classList.remove('open');
+hamb.addEventListener('click',e=>{e.stopPropagation();mnav.classList.toggle('open');hdr.classList.add('scrolled')});
+// close the menu whenever any link inside it is tapped (delegation = robust on touch)
+mnav.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu();});
+// tap outside the open menu to close it
+document.addEventListener('click',e=>{if(mnav.classList.contains('open')&&!mnav.contains(e.target)&&!hamb.contains(e.target))closeMenu();});
 // theme switcher
 const root=document.documentElement;
 function setTheme(t){root.setAttribute('data-theme',t);try{localStorage.setItem('anna-theme',t)}catch(e){}document.querySelectorAll('[data-theme-set]').forEach(b=>b.classList.toggle('on',b.dataset.themeSet===t));}
